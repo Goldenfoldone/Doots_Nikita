@@ -70,6 +70,7 @@ function hash(s: string): number {
 // title-hashed gradient for variety. Colors are theme vars, so covers restyle
 // with the active theme.
 const FLAGSHIP: Record<string, { from: string; to: string; motif: string }> = {
+  anagrams: { from: '--c5', to: '--c4', motif: 'blanks' },
   'quip-clash': { from: '--primary', to: '--c4', motif: 'bubbles' },
   'mad-libs': { from: '--c4', to: '--c3', motif: 'blanks' },
   'split-room': { from: '--c1', to: '--c5', motif: 'split' },

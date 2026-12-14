@@ -25,6 +25,8 @@ export interface GameVisual {
 
 const VISUALS: Record<string, GameVisual> = {
   guess: { color: 'var(--c4)', icon: 'question' },
+  anagram: { color: 'var(--c5)', icon: 'text' },
+  anagrams: { color: 'var(--c5)', icon: 'text' },
   answer: { color: 'var(--c4)', icon: 'text' },
   'type-the-answer': { color: 'var(--c4)', icon: 'text' },
   rate: { color: 'var(--c3)', icon: 'star' },

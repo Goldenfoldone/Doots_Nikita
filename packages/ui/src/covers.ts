@@ -1,5 +1,6 @@
 /** Built-in arcade cover art shared by cards, game pages, and Open Graph previews. */
 export const FLAGSHIP_COVERS: Record<string, string> = {
+  anagrams: '/covers/arcade/anagrams.png',
   guess: '/covers/arcade/guess.jpg',
   rate: '/covers/arcade/rate.jpg',
   poll: '/covers/arcade/poll.jpg',

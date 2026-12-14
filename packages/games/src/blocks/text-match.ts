@@ -74,6 +74,8 @@ export function autoMaxEdits(len: number): number {
 export interface MatchOptions {
   /** Forgive a small typo via bounded edit distance (default true). */
   fuzzy?: boolean
+  /** Compare letter-for-letter after trimming and folding case. */
+  exact?: boolean
   /** Override the per-length typo budget (default `autoMaxEdits`). */
   maxEdits?: number
 }
@@ -85,6 +87,11 @@ export interface MatchOptions {
  * Returns false for an empty guess or an empty accepted list. Pure.
  */
 export function matchAnswer(guess: string, accepted: string[], opts: MatchOptions = {}): boolean {
+  if (opts.exact) {
+    const normalize = (value: string) => value.trim().normalize('NFC').toLowerCase()
+    const key = normalize(guess)
+    return !!key && accepted.some((answer) => normalize(answer) === key)
+  }
   const gk = matchKey(guess)
   if (!gk) return false
   const fuzzy = opts.fuzzy ?? true

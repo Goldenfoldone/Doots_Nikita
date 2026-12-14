@@ -13,6 +13,7 @@
  * derived judge (two-phase pools) shift `from` indices on expansion and are a phase-2
  * concern; `from` is preserved literally here. See docs/content-decks-plan.md.
  */
+import { scrambleWord } from '../games/anagrams/words'
 import type { ContentPool, Deck, DeckUse, GamePlugin, GameComposition, RoundInstance } from '@doot-games/sdk'
 import { getBlock, seededShuffle } from './derive'
 
@@ -396,7 +397,18 @@ export function resolveComposition(
   // visibility, per-round standings, and the authored host defaults would be lost.
   return {
     title: config.title,
-    rounds: out.slice(0, MAX_ROUNDS),
+    rounds: out.slice(0, MAX_ROUNDS).map((round, index) => {
+      if (round.block !== 'anagram') return round
+      const content = round.content as { word?: string }
+      return {
+        ...round,
+        content: {
+          ...content,
+          prompt: scrambleWord(typeof content.word === 'string' ? content.word : '', `${seed}:${index}`),
+          exact: true,
+        },
+      }
+    }),
     ...(config.groups ? { groups: config.groups } : {}),
     ...(config.settings ? { settings: config.settings } : {}),
   }

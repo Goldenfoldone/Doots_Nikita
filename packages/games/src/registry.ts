@@ -3,6 +3,7 @@
  * composite. All are block compositions, no game depends on another.
  */
 import type { GamePlugin } from '@doot-games/sdk'
+import { anagrams } from './games/anagrams'
 import { backronym } from './games/backronym'
 import { ballpark } from './games/ballpark'
 import { bingo } from './games/bingo'
@@ -66,6 +67,7 @@ export const builtinPlugins: GamePlugin[] = [
   truthOrShare,
   quizOrDie,
   typeTheAnswer,
+  anagrams,
   wouldYouRather,
   tierList,
   overUnder,

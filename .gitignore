@@ -33,3 +33,7 @@ pnpm-debug.log*
 
 # Backup of nested Git metadata
 /apps/web/.git-local-backup/
+votebox (1).html
+doot-audit-prod-after.json
+.gitignore
+doot-mockup.html

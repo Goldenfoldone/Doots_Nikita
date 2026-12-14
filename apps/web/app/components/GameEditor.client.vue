@@ -8,7 +8,7 @@
  * the host screen. Client-only: it mounts block player views and uses the draft.
  */
 import type { AnyBlock, GameComposition, GroupDef, RoundInstance } from '@doot-games/sdk'
-import { getBlock, getPlugin, parseMarkdownGame, resolveComposition } from '@doot-games/games'
+import { ANAGRAM_MAX_WORDS, getBlock, getPlugin, parseMarkdownGame, resolveComposition } from '@doot-games/games'
 import { themeList } from '@doot-games/themes'
 import { AudioClip, GameTypeIcon, IMAGE_UPLOAD, ImageField, SchemaForm, gameVisual } from '@doot-games/ui'
 import { computed, nextTick, onMounted, onScopeDispose, provide, reactive, ref, toRaw, watch } from 'vue'
@@ -106,6 +106,35 @@ if (!source && props.seed && singleBlocks.value.some((b) => b.kind === props.see
   const seedBlock = getBlock(plugin!, props.seed)
   if (seedBlock) config.rounds.splice(0, config.rounds.length, { block: seedBlock.kind, content: seedBlock.defaultContent() })
 }
+const anagramBlock = pluginId === 'anagrams' ? getBlock(plugin, 'anagram') : undefined
+const anagramList = ref('')
+const anagramListError = ref('')
+const showAnagramList = ref(false)
+
+function openAnagramList() {
+  anagramList.value = config.rounds.map((round) => (round.content as { word?: string }).word ?? '').join('\n')
+  anagramListError.value = ''
+  showAnagramList.value = true
+}
+
+function applyAnagramList() {
+  if (!anagramBlock) return
+  const words = anagramList.value.split(/\r?\n/).map((word) => word.trim()).filter(Boolean)
+  if (words.length < 1 || words.length > ANAGRAM_MAX_WORDS) {
+    anagramListError.value = 'Введите от 1 до 50 слов, по одному на строку.'
+    return
+  }
+  const rounds = words.map((word) => ({ block: anagramBlock.kind, content: { ...anagramBlock.defaultContent(), word } }))
+  const invalid = rounds.findIndex((round) => !anagramBlock.contentSchema.safeParse(round.content).success)
+  if (invalid >= 0) {
+    anagramListError.value = 'Слово №' + (invalid + 1) + ': введите от 2 до 30 букв. В слове должны быть разные буквы.'
+    return
+  }
+  config.rounds = rounds
+  selected.value = 0
+  showAnagramList.value = false
+}
+
 // One-line "what is this" for each standalone block, shown on the Add cards.
 const SINGLE_DESC: Record<string, string> = {
   guess: 'Викторина с одним или несколькими правильными вариантами.',
@@ -361,7 +390,7 @@ const cur = computed(() => config.rounds[selected.value])
 const previewContent = computed<Record<string, unknown>>(() => {
   const inst = cur.value
   if (!inst) return {}
-  if (!inst.bindings && !inst.pool) return contentOf(inst)
+  if (!inst.bindings && !inst.pool && inst.block !== 'anagram') return contentOf(inst)
   try {
     const sample = resolveComposition(plugin!, { title: '', rounds: [{ ...inst, draw: 1 }], decks: previewDecks.value as typeof config.decks }, 'preview')
     return (sample.rounds[0]?.content as Record<string, unknown>) ?? contentOf(inst)
@@ -1216,6 +1245,18 @@ onScopeDispose(() => {
 
         <!-- CENTER: the selected round's form -->
         <section class="ed-center">
+          <div v-if="anagramBlock" class="ed-pool-note">
+            <strong>На каждое слово — 35 секунд.</strong>
+            <p>Введите свои слова. Игра сама перемешает буквы перед запуском комнаты.</p>
+            <button v-if="!showAnagramList" type="button" class="btn" @click="openAnagramList">Редактировать список слов</button>
+            <div v-else>
+              <label for="anagram-words">Одно слово на строку. Список заменит текущие раунды.</label>
+              <textarea id="anagram-words" v-model="anagramList" class="anagram-words" rows="6" />
+              <p v-if="anagramListError" class="sf-error" role="alert">{{ anagramListError }}</p>
+              <button type="button" class="btn" @click="applyAnagramList">Применить список</button>
+              <button type="button" class="btn" @click="showAnagramList = false">Отмена</button>
+            </div>
+          </div>
           <!-- A pool-fed flagship plays its attached deck, not these rounds. Make that clear. -->
           <div v-if="poolDeck" class="ed-pool-note">
             <strong>Эта игра использует набор{{ poolDeck.name ? ` "${poolDeck.name}"` : '' }}{{ poolDeck.rows ? ` (${poolDeck.rows} rows)` : '' }}.</strong>
@@ -1265,13 +1306,13 @@ onScopeDispose(() => {
             <SchemaForm
               v-else-if="blockFor(cur)"
               :schema="blockFor(cur)!.contentSchema"
-              :hide="derivedFieldsOf(cur)"
+              :hide="cur.block === 'anagram' ? ['subject', 'prompt', 'image', 'audio', 'answers', 'fuzzy', 'exact', 'timer'] : derivedFieldsOf(cur)"
               :model-value="contentOf(cur)"
               @update:model-value="onContentUpdate(selected, $event)"
             />
             <p v-if="errors[selected]" class="sf-error" role="alert">{{ errors[selected] }}</p>
             <!-- Pull a round's fields from a content deck (drawn fresh each play). -->
-            <div v-if="!isDerived(cur)" class="ed-bind">
+            <div v-if="!isDerived(cur) && cur.block !== 'anagram'" class="ed-bind">
               <span class="ed-bind-label">Взять из набора</span>
               <RoundBindings :round="cur" :block="blockFor(cur)" :decks="config.decks" :ref-columns="refColumns" @change="onBindingsChange(selected, $event)" />
             </div>
@@ -1580,6 +1621,19 @@ onScopeDispose(() => {
 </template>
 
 <style scoped>
+.anagram-words {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  resize: vertical;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--bd) solid var(--line-soft);
+  border-radius: var(--radius);
+}
+
 .editor {
   /* padding-bottom only, so the global .wrap's horizontal padding (which aligns
      the editor with the site nav) is preserved. */

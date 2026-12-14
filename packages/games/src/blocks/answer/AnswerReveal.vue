@@ -19,7 +19,7 @@ const myText = computed(() => props.myInput?.text?.trim() ?? '')
 const answered = computed(() => myText.value.length > 0)
 const fuzzy = computed(() => props.reveal?.fuzzy ?? props.content.fuzzy)
 const correct = computed(
-  () => answered.value && matchAnswer(myText.value, props.reveal?.accepted ?? [], { fuzzy: fuzzy.value }),
+  () => answered.value && matchAnswer(myText.value, props.reveal?.accepted ?? [], { fuzzy: fuzzy.value, exact: props.reveal?.exact ?? props.content.exact }),
 )
 const theAnswer = computed(() => props.reveal?.answer ?? '')
 </script>

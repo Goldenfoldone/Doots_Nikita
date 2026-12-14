@@ -3,6 +3,7 @@
  * registry. Games are compositions of blocks; the renderer is shared.
  */
 export * from './registry'
+export { ANAGRAM_MAX_WORDS } from './games/anagrams/words'
 export * from './runtime'
 export { type ParsedGame, parseMarkdownGame } from './markdown'
 

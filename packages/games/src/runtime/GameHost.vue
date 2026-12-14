@@ -392,6 +392,10 @@ function pushStandings() {
 // transient reveal is coalesced away by the watcher, which is fine since it scores
 // nothing. Re-publishing on a no-score round would be harmless anyway.
 watch(state, (s) => {
+  if (s === 'locked' && block.value?.kind === 'anagram' && room.host.can('reveal')) {
+    room.host.reveal()
+    return
+  }
   if (s === 'reveal') {
     pushStandings()
     if (!isDisplay.value) {
@@ -745,7 +749,7 @@ watch(
       <p v-if="hasJudgeVote && crowdOn" class="note">
         Зрители тоже могут голосовать. Их голоса учитываются с ограничением и могут повлиять на результат раунда. Зрители не участвуют в рейтинге.
       </p>
-      <label class="cap-row timers-row">
+      <label v-if="plugin.manifest.id !== 'anagrams'" class="cap-row timers-row">
         <input
           type="checkbox"
           :checked="timersOff"

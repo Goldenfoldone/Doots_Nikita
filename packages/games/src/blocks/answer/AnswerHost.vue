@@ -32,7 +32,7 @@ const winners = computed(() => {
   const out: string[] = []
   for (const v of props.inputs.values()) {
     const text = v?.text?.trim()
-    if (text && matchAnswer(text, accepted.value, { fuzzy: props.content.fuzzy })) out.push(text)
+    if (text && matchAnswer(text, accepted.value, { fuzzy: props.content.fuzzy, exact: props.content.exact })) out.push(text)
   }
   return out
 })

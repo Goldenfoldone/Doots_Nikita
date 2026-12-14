@@ -39,6 +39,7 @@ export const answerContentSchema = z.object({
     .boolean()
     .default(true)
     .describe('Forgive small typos and accents. Turn off to require a near-exact match.'),
+  exact: z.boolean().optional(),
   timer: z
     .number()
     .int()
@@ -62,6 +63,7 @@ export interface AnswerRevealSummary {
   answer: string
   accepted: string[]
   fuzzy: boolean
+  exact?: boolean
   marks: Array<{ pid: string; name: string; text: string; correct: boolean }>
   correctCount: number
   total: number
@@ -108,7 +110,7 @@ export const answerBlock = defineBlock<AnswerContent, AnswerInput>({
     for (const [pid, input] of ctx.inputs) {
       const text = input?.text?.trim() ?? ''
       if (!text) continue
-      const correct = matchAnswer(text, accepted, { fuzzy })
+      const correct = matchAnswer(text, accepted, { fuzzy, exact: ctx.content.exact })
       if (correct) correctCount++
       marks.push({ pid, name: nameOf(pid), text, correct })
     }
@@ -118,6 +120,7 @@ export const answerBlock = defineBlock<AnswerContent, AnswerInput>({
       answer: accepted[0] ?? '',
       accepted,
       fuzzy,
+      ...(ctx.content.exact ? { exact: true } : {}),
       marks,
       correctCount,
       total: marks.length,
@@ -141,7 +144,7 @@ export const answerBlock = defineBlock<AnswerContent, AnswerInput>({
         t.eligible++
         const text = inputs.get(t.id)?.text?.trim()
         // Only a correct answer scores. A wrong or missing answer earns nothing.
-        if (text && matchAnswer(text, accepted, { fuzzy })) t.correct++
+        if (text && matchAnswer(text, accepted, { fuzzy, exact: content.exact })) t.correct++
       }
     }
     tallies.sort((a, b) => b.correct - a.correct || a.name.localeCompare(b.name))

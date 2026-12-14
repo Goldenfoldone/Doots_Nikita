@@ -48,6 +48,7 @@ export const gameCatalog: GameCatalogEntry[] = [
   { id: 'faker', name: 'Самозванец', version: '0.1.0', flagship: true, description: 'Давай подсказки к секретному слову и вычисли самозванца.', pool: { deckKind: 'card', placeholderBlock: 'faker', answerColumns: ['word', 'secret'] } },
   { id: 'truth-or-share', name: 'Правда или фото', version: '0.1.0', flagship: true, description: 'Выбери игрока, который ответит на вопрос или пропустит ход.', pool: { deckKind: 'prompt', placeholderBlock: 'spotlight' } },
   { id: 'quiz-or-die', name: 'Викторина на выживание', version: '0.1.0', flagship: true, description: 'Отвечай правильно, чтобы выбраться из подвала.', pool: { deckKind: 'quiz', placeholderBlock: 'cellar', answerColumns: ['correct', 'answer', 'belong'] } },
+  { id: 'anagrams', name: 'Анаграммы', version: '0.1.0', flagship: true, description: 'Соберите слово из перемешанных букв за 35 секунд.' },
   { id: 'type-the-answer', name: 'Напиши ответ', version: '0.1.0', flagship: true, description: 'Напечатай ответ на вопрос своими словами.', pool: { deckKind: 'quiz', placeholderBlock: 'answer', answerColumns: ['answers', 'answer'] } },
   { id: 'would-you-rather', name: 'Что бы вы выбрали?', version: '0.1.0', flagship: true, description: 'Выбери один из двух вариантов и сравни свой ответ с другими.', pool: { deckKind: 'generic', placeholderBlock: 'poll' } },
   { id: 'tier-list', name: 'От лучшего к худшему', version: '0.1.0', flagship: true, description: 'Распредели варианты по уровням от S до D.', pool: { deckKind: 'prompt', placeholderBlock: 'tier' } },
@@ -92,6 +93,7 @@ export const REDACTION_RULES: Record<string, Record<string, unknown>> = {
   // Type-the-answer trivia: the accepted answers are the key; blank them before
   // serving a saved answer-based game to a non-owner.
   answer: { answers: [] },
+  anagram: { word: '', answers: [] },
   // Survey (Family Feud): the ranked board is the answer key; blank it for non-owners.
   survey: { answers: [] },
   // Wager: the correct option is the key; strip it for non-owners (like guess).
